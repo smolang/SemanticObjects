@@ -1,6 +1,6 @@
 package no.uio.microobject.ast.stmt
 
-import com.sksamuel.hoplite.ConfigLoader
+import com.sksamuel.hoplite.ConfigLoaderBuilder
 import no.uio.microobject.ast.*
 import no.uio.microobject.ast.expr.FALSEEXPR
 import no.uio.microobject.ast.expr.LiteralExpr
@@ -33,7 +33,8 @@ data class AccessStmt(val target : Location, val query: Expression, val params :
 
     private fun evalInflux(heapObj: Memory, stackFrame: StackEntry, interpreter: Interpreter): EvalResult {
         val path = interpreter.eval((mode as InfluxDBMode).expr, stackFrame).literal.removeSurrounding("\"")
-        val config = ConfigLoader().loadConfigOrThrow<InfluxDBConnection>(File(path))
+        val config = ConfigLoaderBuilder.default().build()
+            .loadConfigOrThrow<InfluxDBConnection>(path)
 
         val str = interpreter.prepareQuery(query, params, stackFrame.store, interpreter.heap, stackFrame.obj,false)
         val vals = config.queryOneSeries(str.removeSurrounding("\""), interpreter.settings)
