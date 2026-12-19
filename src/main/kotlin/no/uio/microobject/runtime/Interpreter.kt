@@ -21,6 +21,7 @@ import org.apache.jena.query.QueryExecution
 import org.apache.jena.query.QueryExecutionFactory
 import org.apache.jena.query.QueryFactory
 import org.apache.jena.query.ResultSet
+import org.semanticweb.HermiT.Configuration
 import org.semanticweb.HermiT.Reasoner
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.manchestersyntax.parser.ManchesterOWLSyntaxParserImpl
@@ -171,7 +172,7 @@ class Interpreter(
         val out : String = settings.replaceKnownPrefixesNoColon(str.removeSurrounding("\""))
         val m = OWLManager.createOWLOntologyManager()
         val ontology = tripleManager.getOntology()
-        val reasoner = Reasoner.ReasonerFactory().createReasoner(ontology)
+        val reasoner = Reasoner(Configuration(), ontology)
         val parser = ManchesterOWLSyntaxParserImpl(OntologyConfigurator(), m.owlDataFactory)
         parser.setDefaultOntology(ontology)
         val expr = parser.parseClassExpression(out)

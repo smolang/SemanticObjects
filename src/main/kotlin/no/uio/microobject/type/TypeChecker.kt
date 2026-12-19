@@ -279,7 +279,7 @@ class TypeChecker(private val ctx: WhileParser.ProgramContext, private val setti
 
         val m = OWLManager.createOWLOntologyManager()
         val ontology = tripleManager.getOntology()
-        val reasoner = org.semanticweb.HermiT.Reasoner.ReasonerFactory().createReasoner(ontology)
+        val reasoner = org.semanticweb.HermiT.Reasoner(org.semanticweb.HermiT.Configuration(), ontology)
         val parser = ManchesterOWLSyntaxParserImpl(OntologyConfigurator(), m.owlDataFactory)
         parser.setDefaultOntology(ontology)
         var found = false
@@ -288,7 +288,7 @@ class TypeChecker(private val ctx: WhileParser.ProgramContext, private val setti
             val dlQueries = querySet.map {
                 val singleClass = it.value.first.removeSurrounding("\"").replace("<", "").replace(">", "")
 //                val singleClass = prefixMap["prog"] + it.value.first.removeSurrounding("\"").replace("<", "").replace(">", "").split(":")[1]
-                val classIRI = IRI.create(interpreter!!.settings.replaceKnownPrefixesNoColon(singleClass))
+                val classIRI = IRI.create(interpreter.settings.replaceKnownPrefixesNoColon(singleClass))
                 m.owlDataFactory.getOWLClass(classIRI)
             }
             val objectUnion = m.owlDataFactory.getOWLObjectUnionOf(dlQueries)
@@ -303,7 +303,7 @@ class TypeChecker(private val ctx: WhileParser.ProgramContext, private val setti
                 }
             }
 
-            val mainClass = interpreter!!.staticInfo.owldescr[className]
+            val mainClass = interpreter.staticInfo.owldescr[className]
             if (mainClass == null) {
                 log("No domain model found for class $className", nodeName, Severity.ERROR)
                 continue
@@ -493,16 +493,16 @@ class TypeChecker(private val ctx: WhileParser.ProgramContext, private val setti
                             val myType = translateType(mtCtx.paramList().param(i).type(), className, generics)
                             val otherType = translateType(superMet.paramList().param(i).type(), className, generics)
 
-                            val beforeMatching = translateType(superMet.paramList().param(i).type(), className, generics)
-                            val extracted = generics.map { it.value }.flatten()
-                            val afterMatching = applyMatching(beforeMatching, match, extracted)
+                            val paramBeforeMatching = translateType(superMet.paramList().param(i).type(), className, generics)
+                            val paramExtracted = generics.map { it.value }.flatten()
+                            val paramAfterMatching = applyMatching(paramBeforeMatching, match, paramExtracted)
                             if (myName != otherName)
                                 log(
                                     "Method $name is declared as overriding in $className, but parameter $i ($myType $myName) has a different name in a superclass of $className: $otherName.",
                                     mtCtx,
                                     Severity.WARNING
                                 )
-                            if (myType != afterMatching)
+                            if (myType != paramAfterMatching)
                                 log(
                                     "Method $name is declared as overriding in $className, but parameter $i ($myType $myName) has a different type in a superclass of $className: $otherType.",
                                     mtCtx
@@ -798,7 +798,7 @@ class TypeChecker(private val ctx: WhileParser.ProgramContext, private val setti
                 if(createDecl == null)
                     log("Cannot find class $createClass", ctx)
                 else {
-                    if (createDecl!!.abs != null)
+                    if (createDecl.abs != null)
                         log("Cannot instantiate abstract class $createClass", ctx)
                     val newType: Type = newTypeFound
 
@@ -979,8 +979,8 @@ class TypeChecker(private val ctx: WhileParser.ProgramContext, private val setti
             }
             is WhileParser.Validate_statementContext -> {
                 log("Type checking this form of (C)SSA is not supported yet ", ctx, Severity.WARNING)
-                val inner = getType(ctx.query, inner, vars, thisType, inRule)
-                if(inner != STRINGTYPE)
+                val innerType = getType(ctx.query, inner, vars, thisType, inRule)
+                if(innerType != STRINGTYPE)
                     log("Validate expects a string to a SHACL shape file as its parameter",ctx)
                 if(ctx.declType != null){
                     val lhs = ctx.expression(0)
@@ -1010,6 +1010,7 @@ class TypeChecker(private val ctx: WhileParser.ProgramContext, private val setti
             }
             is WhileParser.Output_statementContext -> {
                 //For now, we print everything, so the important thing is just that it is not an error
+                @Suppress("UNUSED_VARIABLE")
                 val innerType = getType(ctx.expression(), inner, vars, thisType, inRule)
                 /*if(innerType == ERRORTYPE)
                     log("Println statement expects a string, but parameter has type $innerType.", ctx)*/
@@ -1299,31 +1300,31 @@ class TypeChecker(private val ctx: WhileParser.ProgramContext, private val setti
                 return instantiateGenerics(fieldType.type, t1, primName, generics.getOrDefault(thisType.getPrimary().getNameString(), listOf()))
             }
             is WhileParser.Conversion_expressionContext -> {
-                if(eCtx!!.conversion().text == "intToString") {
+                if(eCtx.conversion().text == "intToString") {
                     val inner = getType(eCtx.expression(), fields, vars, thisType, inRule)
                     if(inner == INTTYPE) return STRINGTYPE
                     log("Expression intToString expects an integer as a parameter.",eCtx)
                     return STRINGTYPE
                 }
-                if(eCtx!!.conversion().text == "intToDouble") {
+                if(eCtx.conversion().text == "intToDouble") {
                     val inner = getType(eCtx.expression(), fields, vars, thisType, inRule)
                     if(inner == INTTYPE) return DOUBLETYPE
                     log("Expression intToDouble expects an integer as a parameter.",eCtx)
                     return DOUBLETYPE
                 }
-                if(eCtx!!.conversion().text == "doubleToInt") {
+                if(eCtx.conversion().text == "doubleToInt") {
                     val inner = getType(eCtx.expression(), fields, vars, thisType, inRule)
                     if(inner == DOUBLETYPE) return INTTYPE
                     log("Expression doubleToInt expects a double as a parameter.",eCtx)
                     return INTTYPE
                 }
-                if(eCtx!!.conversion().text == "doubleToString") {
+                if(eCtx.conversion().text == "doubleToString") {
                     val inner = getType(eCtx.expression(), fields, vars, thisType, inRule)
                     if(inner == DOUBLETYPE) return STRINGTYPE
                     log("Expression intToString expects a double as a parameter.",eCtx)
                     return STRINGTYPE
                 }
-                if(eCtx!!.conversion().text == "booleanToString") {
+                if(eCtx.conversion().text == "booleanToString") {
                     val inner = getType(eCtx.expression(), fields, vars, thisType, inRule)
                     if(inner == BOOLEANTYPE) return STRINGTYPE
                     log("Expression booleanToString expects a boolean as a parameter.",eCtx)

@@ -31,7 +31,7 @@ data class AccessStmt(val target : Location, val query: Expression, val params :
         // '${literal.removePrefix("\"").removeSuffix("\"")}'
     }
 
-    private fun evalInflux(heapObj: Memory, stackFrame: StackEntry, interpreter: Interpreter): EvalResult {
+    private fun evalInflux(@Suppress("UNUSED_PARAMETER") heapObj: Memory, stackFrame: StackEntry, interpreter: Interpreter): EvalResult {
         val path = interpreter.eval((mode as InfluxDBMode).expr, stackFrame).literal.removeSurrounding("\"")
         val config = ConfigLoader().loadConfigOrThrow<InfluxDBConnection>(File(path))
 
