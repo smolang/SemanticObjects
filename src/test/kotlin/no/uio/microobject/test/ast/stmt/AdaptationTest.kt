@@ -8,6 +8,7 @@ import no.uio.microobject.type.BaseType
 import no.uio.microobject.type.TypeChecker
 import org.antlr.v4.runtime.CharStreams
 import org.antlr.v4.runtime.CommonTokenStream
+import org.semanticweb.HermiT.Configuration
 import org.semanticweb.HermiT.Reasoner
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.OWLOntology
@@ -26,8 +27,7 @@ class AdaptationTest : MicroObjectTest() {
 
         try {
             val ontology: OWLOntology = manager.loadOntologyFromOntologyDocument(ttlFile)
-            val reasonerFactory = Reasoner.ReasonerFactory()
-            val reasoner: OWLReasoner = reasonerFactory.createReasoner(ontology)
+            val reasoner: OWLReasoner = Reasoner(Configuration(), ontology)
 
             assertTrue(reasoner.isConsistent)
             reasoner.dispose()
@@ -36,11 +36,11 @@ class AdaptationTest : MicroObjectTest() {
         }
     }
 
-    private fun countOntologyElements(ontology: OWLOntology): Map<String, Int> {
-        val classesCount = ontology.classesInSignature.count()
-        val individualsCount = ontology.individualsInSignature.count()
-        val objectPropertiesCount = ontology.objectPropertiesInSignature.count()
-        val dataPropertiesCount = ontology.dataPropertiesInSignature.count()
+    private fun countOntologyElements(ontology: OWLOntology): Map<String, Long> {
+        val classesCount = ontology.classesInSignature().count()
+        val individualsCount = ontology.individualsInSignature().count()
+        val objectPropertiesCount = ontology.objectPropertiesInSignature().count()
+        val dataPropertiesCount = ontology.dataPropertiesInSignature().count()
 
         return mapOf(
             "Classes" to classesCount,

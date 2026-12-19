@@ -166,7 +166,7 @@ class Translate : WhileBaseVisitor<ProgramElement>() {
         }
 
         val classes = hierarchy.keys
-        for((k,v) in classifiesTable){
+        for((k,_) in classifiesTable){
             for (singleClass in classes) {
                 if (hierarchy[singleClass]?.contains(k) == true) {
                     var maps = checkClassifiesTable[singleClass]

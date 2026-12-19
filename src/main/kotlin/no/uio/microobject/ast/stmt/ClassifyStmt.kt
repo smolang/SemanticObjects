@@ -100,7 +100,7 @@ data class ClassifyStmt(val target: Location, val contextObject: Expression, val
                      * Change the %this to the actual literal mapped into the memory
                      * Also, allow for the usage of rdfs:subClassOf* with %parent mapping it to prog
                      */
-                    val query = modifyQuery(value, targetObj, contextObj, className!!)
+                    val query = modifyQuery(value, targetObj, contextObj, className)
 
                     if (query.startsWith("ASK") || query.startsWith("ask") || query.startsWith("Ask")) {
                         val queryResult = interpreter.ask(query)

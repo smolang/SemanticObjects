@@ -171,8 +171,6 @@ open class MicroObjectTest : StringSpec() {
 
         val tC = TypeChecker(ast, tripleStoreSettings, tripleManager)
         tC.collect()
-        var rules = ""
-
 
         val initGlobalStore: GlobalMemory = mutableMapOf(Pair(pair.first.obj, mutableMapOf()))
 
